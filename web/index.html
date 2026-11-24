@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>OTA Calendar Sync Guard · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Calendar Sync Guard <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your setup is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism, hospitality &amp; events · India and the Philippines</p>
+    <h1>OTA calendar double-booking checker for small hotels and homestays</h1>
+    <p class="lede">Point this at the calendar files you download from each booking site. It finds the nights two channels have both sold, and writes back one blocked-dates calendar to import everywhere.</p>
+    <div class="who">
+      <span class="pill">Homestays and small hotels</span>
+      <span class="pill reg">iCalendar · RFC 5545</span>
+      <span class="pill">Reads files, never the internet</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="check" aria-pressed="true">Double-booking check</button>
+    <button type="button" data-tab="rooms" aria-pressed="false">Rooms &amp; blocked dates</button>
+    <button type="button" data-tab="calendars" aria-pressed="false">Calendar files</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Setup &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the check ───────── -->
+  <section class="card panel" id="panel-check">
+    <h2>What the calendar files say today</h2>
+    <p class="hint">Nothing is fetched. Download or export each channel's <code>.ics</code> file, save it over the same filename, and run the check again.</p>
+
+    <div class="row2 topline">
+      <div class="field asof">
+        <label for="asof">Run the check as of <span class="hint">leave at today</span></label>
+        <div class="inp"><input type="date" id="asof"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="run-scan">Check the calendars</button>
+        <a class="btn ghost" id="csv-link" href="/api/stays.csv" download>Bookings as CSV</a>
+      </div>
+    </div>
+
+    <div class="result-primary">
+      <div class="k">Room-nights still ahead that are sold more than once</div>
+      <div class="v" id="hl-nights">&mdash;</div>
+      <div class="sub" id="hl-verdict">Run the check to see where you stand.</div>
+      <div class="sub" id="hl-past" hidden></div>
+    </div>
+
+    <div class="moneyrow">
+      <div class="mcard bad">
+        <div class="l">Clashes across channels</div>
+        <div class="n" id="hl-cross">&mdash;</div>
+        <div class="s">Neither site can see the other's booking</div>
+      </div>
+      <div class="mcard warn">
+        <div class="l">Not being checked</div>
+        <div class="n" id="hl-unwatched">&mdash;</div>
+        <div class="s">Room and channel pairs with no file</div>
+      </div>
+      <div class="mcard ok">
+        <div class="l">Same-day turnarounds</div>
+        <div class="n" id="hl-turn">&mdash;</div>
+        <div class="s">Not clashes — handovers to staff</div>
+      </div>
+    </div>
+    <p class="note" id="last-scan" hidden></p>
+
+    <h3 class="sub">Clashes</h3>
+    <p class="empty" id="conflicts-empty">Nothing checked yet.</p>
+    <div class="scroller"><table class="breakdown" id="conflicts" hidden>
+      <thead><tr><th>Room</th><th>Nights sold twice</th><th class="num">Nights</th><th>Both sides</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Same-day turnarounds</h3>
+    <p class="hint">A departure and an arrival on the same date are not a clash: one guest leaves in the morning and the next arrives in the afternoon. They are listed so somebody is there to clean the room.</p>
+    <p class="empty" id="turn-empty">None.</p>
+    <div class="scroller"><table class="breakdown" id="turnarounds" hidden>
+      <thead><tr><th>Date</th><th>Room</th><th>Out</th><th>In</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">What each file gave</h3>
+    <p class="empty" id="feeds-empty">No calendar files are registered yet.</p>
+    <div class="scroller"><table class="breakdown" id="feedstatus" hidden>
+      <thead><tr><th>Channel</th><th>Room</th><th class="num">Bookings</th><th class="num">Nights</th><th>File</th><th>State</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Lines worth a look</h3>
+    <p class="hint">Anything the files did not say clearly. The ones at the top may mean a booking is missing from the check.</p>
+    <p class="empty" id="issues-empty">Nothing to report.</p>
+    <ul class="issues" id="issues" hidden></ul>
+
+    <h3 class="sub">Pairings with no calendar file</h3>
+    <p class="hint">This is where double bookings come from. A channel with no file is invisible to this check and to every other channel.</p>
+    <p class="empty" id="unwatched-empty">Every room and channel has a file.</p>
+    <ul class="unwatched" id="unwatched" hidden></ul>
+  </section>
+
+  <!-- ───────── rooms ───────── -->
+  <section class="card panel" id="panel-rooms" hidden>
+    <h2>Rooms, blocked dates and the gaps left</h2>
+    <p class="hint">The blocked-dates calendar merges every channel's bookings for a room into one file. Import it into a channel to close the nights it does not know about. Choose a channel to leave its own bookings out, which is what most importers want.</p>
+    <p class="empty" id="rooms-empty">Add a room and a calendar file, then run the check.</p>
+    <div id="rooms"></div>
+  </section>
+
+  <!-- ───────── calendar files ───────── -->
+  <section class="card panel" id="panel-calendars" hidden>
+    <h2>Calendar files</h2>
+    <p class="hint">One file per channel per room. Save each download over the same filename and the paths below keep working.</p>
+
+    <h3 class="sub">Register a file</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="feed-channel">Channel</label>
+        <select id="feed-channel"></select>
+      </div>
+      <div class="field">
+        <label for="feed-room">Room</label>
+        <select id="feed-room"></select>
+      </div>
+      <div class="field">
+        <label for="feed-path">Path to the .ics file <span class="hint">~ works</span></label>
+        <div class="inp"><input type="text" id="feed-path" placeholder="~/Downloads/booking-garden-room.ics" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="add-feed">Register this file</button>
+    </div>
+
+    <h3 class="sub">Registered</h3>
+    <p class="empty" id="feedlist-empty">None yet.</p>
+    <div class="scroller"><table class="breakdown" id="feedlist" hidden>
+      <thead><tr><th>Channel</th><th>Room</th><th>File</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3 class="sub">Check a file without saving it</h3>
+    <p class="hint">For an export that arrived as an attachment. Paste the whole <code>.ics</code> below; it is read for this check only and nothing is kept.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="paste-channel">Channel</label>
+        <select id="paste-channel"></select>
+      </div>
+      <div class="field">
+        <label for="paste-room">Room</label>
+        <select id="paste-room"></select>
+      </div>
+      <div class="field">
+        <label for="paste-file">Or pick the file <span class="hint">read in the browser</span></label>
+        <div class="inp"><input type="file" id="paste-file" accept=".ics,text/calendar"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="paste-text">The calendar itself</label>
+      <textarea id="paste-text" rows="6" spellcheck="false" placeholder="BEGIN:VCALENDAR&#10;BEGIN:VEVENT&#10;DTSTART;VALUE=DATE:20260310&#10;DTEND;VALUE=DATE:20260313&#10;END:VEVENT&#10;END:VCALENDAR"></textarea>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="check-pasted">Check it with the rest</button>
+      <button class="btn ghost" type="button" id="clear-pasted">Clear</button>
+    </div>
+  </section>
+
+  <!-- ───────── setup ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Setup &amp; settings</h2>
+
+    <h3 class="sub">Rooms</h3>
+    <p class="hint">One for each lettable unit. Use the name the channels' calendars cover: if a channel sells two identical rooms from one pooled calendar, that pool is one room here.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="room-name">Room name</label>
+        <div class="inp"><input type="text" id="room-name" placeholder="Garden Room" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="room-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="room-note" placeholder="sleeps 3, ground floor" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="add-room">Add room</button></div>
+    <ul class="chips" id="roomlist"></ul>
+
+    <h3 class="sub">Channels</h3>
+    <p class="hint">Everywhere the rooms are sold, including your own website and the phone. A channel with no calendar file still belongs here, so the check can tell you it is not being watched.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="channel-name">Channel name</label>
+        <div class="inp"><input type="text" id="channel-name" placeholder="Booking.com" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="channel-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="channel-note" placeholder="export link under Rates &amp; Availability" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="add-channel">Add channel</button></div>
+    <p class="hint" id="suggest-label">Common ones:</p>
+    <div class="seg" id="suggest"></div>
+    <ul class="chips" id="channellist"></ul>
+
+    <h3 class="sub">Figures you can change</h3>
+    <p class="hint">None of these is a legal figure. No authority in either market sets any of them; they are working defaults.</p>
+    <div class="field">
+      <label for="property">Property name <span class="hint">shown on screen only</span></label>
+      <div class="inp"><input type="text" id="property" placeholder="Sea Breeze Homestay" autocomplete="off"></div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="window-days">Look ahead <span class="hint">days</span></label>
+        <div class="inp has-suf"><input type="number" id="window-days" min="1" max="1095" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="stale-days">Call a file out of date after <span class="hint">days</span></label>
+        <div class="inp has-suf"><input type="number" id="stale-days" min="0" max="365" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="short-gap">Flag gaps of <span class="hint">nights or fewer</span></label>
+        <div class="inp has-suf"><input type="number" id="short-gap" min="0" max="30" step="1"><span class="suf">nights</span></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="save-settings">Save settings</button></div>
+
+    <h3 class="sub">Where your setup is kept</h3>
+    <p class="hint">One plain JSON file on this machine, holding the room names, channel names and file paths above. Your guests' bookings are never copied into it: they stay in the channels' own files and are read fresh at every check.</p>
+    <pre id="data-path">—</pre>
+
+    <div class="note">
+      <p><strong>This tool does not sync anything.</strong> It never connects to Booking.com, Airbnb, Agoda or any other channel, and it cannot. It reads the <code>.ics</code> files you download and save yourself, and it writes a merged <code>.ics</code> you import yourself. Between your download and your import, nothing is watching: a booking taken five minutes after you exported will not be in the check.</p>
+      <p>Every date here is read from a channel's own file. If a file is out of date, missing or was downloaded for the wrong room, the check is wrong in the same way, which is why the age of each file is on screen.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; free tools for small businesses in India and the Philippines &middot; MIT licensed</span>
+    <span id="foot-room"></span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

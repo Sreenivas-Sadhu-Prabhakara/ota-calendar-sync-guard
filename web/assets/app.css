@@ -1,0 +1,102 @@
+/* Calendar Sync Guard — the few components the shared kit does not carry: the
+   figure cards, the per-room availability blocks, the issue list and the
+   tables on a narrow screen. Everything is built from the kit's own tokens. */
+
+.tabs { margin: 22px 0 18px; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 28px 0 8px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 14px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.flash[data-level="warn"] { border-left: 3px solid var(--warn); color: var(--warn); }
+
+.empty { font-size: .9rem; color: var(--ink-3); margin: 0 0 10px; }
+.field.asof { max-width: 220px; }
+.topline { align-items: end; margin-bottom: 4px; }
+.topline .btnrow { margin-top: 0; margin-bottom: 14px; }
+.row3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .row3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+textarea { width: 100%; font: inherit; font-family: var(--mono); font-size: .82rem;
+  padding: 11px 13px; border-radius: 9px; border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--ink); resize: vertical; }
+textarea:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+input[type=file] { width: 100%; font: inherit; font-size: .85rem; padding: 9px 11px;
+  border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+
+/* the kit's buttons set their own colours, which hides the browser's default
+   disabled styling, so say it explicitly */
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn:disabled:hover { filter: none; }
+a.btn { display: inline-block; text-decoration: none; }
+a.btn:hover { text-decoration: none; }
+
+/* the three figures beside the headline */
+.moneyrow { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0 0 18px; }
+@media (min-width: 640px) { .moneyrow { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+.mcard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 12px 14px; }
+.mcard .l { font-size: .74rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.mcard .n { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.mcard .s { font-size: .78rem; color: var(--ink-3); margin-top: 2px; }
+.mcard.ok { border-left: 3px solid var(--ok); } .mcard.ok .n { color: var(--ok); }
+.mcard.warn { border-left: 3px solid var(--warn); } .mcard.warn .n { color: var(--warn); }
+.mcard.bad { border-left: 3px solid var(--bad); } .mcard.bad .n { color: var(--bad); }
+.mcard.quiet .n { color: var(--ink-2); }
+
+/* a table of dates has to survive a 360px screen */
+.scroller { overflow-x: auto; margin-bottom: 4px; }
+.breakdown { min-width: 520px; }
+.breakdown td.wrap { white-space: normal; }
+.breakdown .side { display: block; font-size: .84rem; color: var(--ink-2); }
+.breakdown .side b { color: var(--ink); font-weight: 600; }
+.breakdown .mono { font-family: var(--mono); font-size: .8rem; }
+
+/* state words in the file table */
+.state { font-family: var(--mono); font-size: .74rem; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.state.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.state.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.state.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+
+/* issues and unwatched pairings */
+.issues, .unwatched { list-style: none; padding: 0; margin: 0 0 6px; }
+.issues li, .unwatched li { font-size: .86rem; color: var(--ink-2); padding: 8px 0 8px 12px;
+  border-left: 3px solid var(--line-2); border-bottom: 1px solid var(--line); }
+.issues li[data-serious="true"] { border-left-color: var(--bad); }
+.issues li .where { font-family: var(--mono); font-size: .76rem; color: var(--ink-3); display: block; }
+.unwatched li { border-left-color: var(--warn); }
+
+/* chips for rooms and channels */
+.chips { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { display: flex; align-items: center; gap: 8px; font-size: .85rem;
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 6px 5px 12px; background: var(--surface-2); }
+.chips li .note { background: none; border: none; padding: 0; margin: 0; font-size: .78rem; color: var(--ink-3); }
+.chips li button { font: inherit; font-size: .78rem; line-height: 1; cursor: pointer;
+  border: none; background: var(--surface); color: var(--ink-3); border-radius: 999px;
+  width: 22px; height: 22px; }
+.chips li button:hover { color: var(--bad); }
+
+/* one room's availability */
+.roomcard { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 16px;
+  border-top: 3px solid var(--tool); background: var(--surface-2); }
+.roomcard h3 { margin: 0 0 4px; font-size: 1.02rem; }
+.roomcard .meta { font-size: .8rem; color: var(--ink-3); margin: 0 0 12px; }
+.roomcard .meta b { color: var(--bad); }
+.bars { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; }
+.bar { display: flex; align-items: baseline; gap: 10px; font-size: .84rem; }
+.bar .when { font-family: var(--mono); font-size: .78rem; color: var(--ink); white-space: nowrap; }
+.bar .n { font-family: var(--mono); font-size: .76rem; color: var(--ink-3); white-space: nowrap; }
+.bar .by { color: var(--ink-3); font-size: .78rem; }
+.bar.blocked .when { border-left: 3px solid var(--tool); padding-left: 8px; }
+.bar.free .when { border-left: 3px solid var(--ok); padding-left: 8px; }
+.bar.free.short .when { border-left-color: var(--warn); }
+.roomcard .exportrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 12px; }
+.roomcard .exportrow .field { margin: 0; min-width: 190px; }
+.more { font-size: .8rem; color: var(--ink-3); }
+
+@media (max-width: 420px) {
+  .tabs button { font-size: .78rem; padding: 7px 9px; }
+}

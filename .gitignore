@@ -1,0 +1,17 @@
+# the built binary
+/ota-calendar-sync-guard
+/ota-calendar-sync-guard.exe
+
+# local setup — this names the folders your calendars sit in, never commit it
+*-data.json
+*-data.json.tmp-*
+
+# calendar exports downloaded from the channels; these hold guest names
+*.ics
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<meta name="description" content="A free, offline tool for homestays and small hotels in India and the Philippines: read the calendar files you download from Booking.com, Airbnb, Agoda and your own site, find the nights two channels have both sold, and write back one blocked-dates calendar to import everywhere.">
+<title>OTA calendar double-booking checker for small hotels and homestays · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Calendar Sync Guard <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism, hospitality &amp; events · India and the Philippines</p>
+    <h1>OTA calendar double-booking checker for small hotels and homestays</h1>
+    <p class="lede">Two booking sites sold the same room for the same night, and you find out when the second guest is at the gate. This reads the calendar files you download from each channel, finds the nights that clash, and writes back one blocked-dates calendar to import everywhere. It runs on your own machine and never touches the internet.</p>
+    <div class="who">
+      <span class="pill">Homestays, guest houses and small hotels</span>
+      <span class="pill">Properties on two or more booking sites</span>
+      <span class="pill reg">iCalendar · RFC 5545</span>
+      <span class="pill">One binary, no internet</span>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h2>The number that makes an owner act</h2>
+      <div class="result-primary">
+        <div class="k">Room-nights sold more than once</div>
+        <div class="v">1</div>
+        <div class="sub">Garden Room · the night of 10 March · Booking.com and Airbnb</div>
+      </div>
+      <table class="breakdown">
+        <tbody>
+          <tr><td>Booking.com, from its own file</td><td class="num">7 Mar &rarr; 11 Mar</td></tr>
+          <tr><td>Airbnb, from its own file</td><td class="num">10 Mar &rarr; 13 Mar</td></tr>
+          <tr class="sub"><td>Nights both of them sold</td><td class="num neg">10 Mar &rarr; 11 Mar</td></tr>
+          <tr class="total"><td>Nights to settle with one of them</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Move the Booking.com checkout back to the 10th and there is no clash at all: a guest leaving on the 10th and a guest arriving on the 10th are two bookings and one night's work for the housekeeper. Getting that boundary wrong in either direction is the whole difficulty, and it is what this tool is built around.</p>
+    </section>
+  </div>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You download the calendar export from each channel — the <code>.ics</code> file that Booking.com, Airbnb, Agoda, MakeMyTrip, Goibibo and most booking engines all publish — and you tell this tool which file belongs to which channel and which room. Then it:</p>
+    <ul>
+      <li><strong>Finds the nights sold twice.</strong> Every booking from every channel, lined up per room, with the exact nights two of them share and the file and line number each side came from.</li>
+      <li><strong>Writes one merged blocked-dates calendar.</strong> One <code>.ics</code> per room covering every night anybody has taken, ready to import into each channel. Ask for the version <em>for</em> a particular channel and its own bookings are left out, so what you hand it is exactly the gap it does not know about.</li>
+      <li><strong>Shows the availability that is left.</strong> Per room: the blocked runs, the free gaps between them, and the one-night holes that are the hardest nights to sell.</li>
+      <li><strong>Lists the same-day turnarounds.</strong> Not faults — the opposite. These are the pairs the clash test deliberately lets through, and they are the days somebody has to be there to clean the room between two guests.</li>
+      <li><strong>Says what it could not see.</strong> Which files failed, how old each one is, and every room-and-channel pairing with no file at all. That last list is where double bookings actually come from.</li>
+    </ul>
+
+    <h2>What it does not do, and why</h2>
+    <div class="note">
+      <p><strong>It does not sync anything, and it cannot.</strong> It never connects to Booking.com, Airbnb, Agoda or any other channel. It does not subscribe to a feed address, does not poll, and makes no outbound network connection of any kind. There is no account anywhere and nothing to sign in to.</p>
+      <p>What it reads is <strong>files you give it</strong>: the <code>.ics</code> you downloaded or exported, sitting on your own disk. What it writes is a file <strong>you</strong> import. Between your download and your import, nothing is watching — a booking taken five minutes after you exported will not be in the check.</p>
+      <p>That is a real limit and it is deliberate. A tool that polls needs your channel credentials, a server that is always on, and your guest list leaving the building. This one needs a laptop and two minutes. For a homestay on three channels, a two-minute check each morning catches the clash while there is still time to move somebody; the paid channel managers that do poll continuously are priced for properties several times the size.</p>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>The four-room homestay in Coorg that lists on Booking.com and Airbnb. The guest house in Palawan on Agoda and its own website. The two-cottage place that also takes walk-ins and phone bookings and keeps those in a notebook. Anyone whose calendars do not talk to each other and who has already had the argument at the gate once.</p>
+    <p>It is for the owner, not an IT department. One file to run, no account, no subscription, no server.</p>
+
+    <h2>The rule it implements</h2>
+    <p><strong>No statute or regulator is involved in this one.</strong> No tourism law in India or the Philippines says how a property must keep its calendars, and nothing here is a compliance tool. What it implements is a technical standard and one piece of arithmetic that the trade gets wrong by hand all the time.</p>
+
+    <h3>Half-open nights: the boundary everything turns on</h3>
+    <p>A booking is a run of <em>nights</em>, not a run of days. A guest who arrives on the 10th and leaves on the 12th has the nights of the 10th and the 11th, and is gone before the night of the 12th. Written as an interval that is <code>[10, 12)</code> — the arrival is in, the departure morning is out. So:</p>
+    <table class="breakdown">
+      <thead><tr><th>One booking</th><th>Another</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>leaves on the 10th</td><td>arrives on the 10th</td><td><strong>Not a clash.</strong> A same-day turnaround.</td></tr>
+        <tr><td>leaves on the 11th</td><td>arrives on the 10th</td><td><strong>A clash.</strong> The night of the 10th is sold twice.</td></tr>
+        <tr><td>10th to the 11th</td><td>11th to the 12th</td><td>Not a clash. Two one-night stays, back to back.</td></tr>
+        <tr><td>10th to the 11th</td><td>10th to the 11th</td><td>A clash of one night.</td></tr>
+        <tr class="sub"><td>1st to the 10th</td><td>7th to the 20th</td><td>A clash of three nights: the 7th, 8th and 9th.</td></tr>
+      </tbody>
+    </table>
+    <p>A tool that gets the first row wrong cries wolf on every normal back-to-back booking until the owner stops reading it. A tool that gets the second row wrong says nothing while two parties arrive on the same evening. Both failures are one <code>&lt;</code> against a <code>&le;</code>, which is why that boundary is tested in both directions, in both orders, over month ends, over a leap day and over a year end.</p>
+
+    <h3>iCalendar, as the channels really write it</h3>
+    <p>The file format is <strong>RFC 5545</strong>, and its all-day <code>DTEND</code> is exclusive — which lines up with half-open nights exactly, no fudging. <code>DTSTART;VALUE=DATE:20260310</code> with <code>DTEND;VALUE=DATE:20260313</code> is three nights and a checkout on the 13th. Beyond that, real exports are untidy, so the reader handles:</p>
+    <ul>
+      <li><strong>Folded lines.</strong> A long guest name wrapped across several physical lines with a leading space or tab, put back together, with the line number reported being the one you will find in the file.</li>
+      <li><strong>Dates and date-times.</strong> <code>VALUE=DATE</code>, bare eight-digit values, <code>20260310T140000Z</code>, and values with a <code>TZID</code>. <em>The date is always taken exactly as written and never shifted into another time zone.</em> A hotel night is a local calendar date; turning 23:00 UTC into somebody's tomorrow would move a booking by a day and invent a clash that is not there.</li>
+      <li><strong>Any line ending.</strong> CRLF as the standard requires, bare newlines, bare carriage returns, and a byte-order mark from a Windows export.</li>
+      <li><strong>A missing end.</strong> No <code>DTEND</code> and no <code>DURATION</code>, an end equal to the start, or an end before it. In every one of those a single night is assumed and you are told, because a booking of no nights clashes with nothing and blocks nothing: it would vanish silently out of the one report meant to catch it. Over-blocking a night and saying so is the safe mistake.</li>
+      <li><strong><code>DURATION</code> instead of <code>DTEND</code>.</strong> <code>P3D</code>, <code>P2W</code>, <code>P1DT12H</code>, and the sub-day lengths that are shorter than a night.</li>
+      <li><strong>Events that do not hold the room.</strong> <code>STATUS:CANCELLED</code> and <code>TRANSP:TRANSPARENT</code> are left out and listed, so you can see the tool chose to ignore them. A tentative hold is kept, because a hold takes the room off the market.</li>
+      <li><strong>Everything else.</strong> Unknown and <code>X-</code> properties ignored as the standard intends, nested <code>VALARM</code> and <code>VTIMEZONE</code> blocks kept out of the booking, and repeating events flagged rather than half-expanded.</li>
+      <li><strong>Files that are not calendars at all.</strong> This is the dangerous one. An export link expires and the download quietly becomes a sign-in page; a tool that reads that page as "no bookings" tells you a booked room is free. Any file without <code>BEGIN:VCALENDAR</code> is refused outright, loudly, with the suggestion that the link has expired.</li>
+    </ul>
+    <p>A single unreadable event never stops the file: it is reported with its line number and the rest is still read, because half a calendar is worth having so long as you are told which half is missing. Nothing in the reader panics on any input, however mangled.</p>
+
+    <h3>The figures you can change</h3>
+    <p>None of these is a legal figure, a fee or a threshold. <strong>No authority in either market sets any of them.</strong> They are working defaults, each a named constant in one file and each editable in the tool:</p>
+    <table class="breakdown">
+      <thead><tr><th>Figure</th><th class="num">Default</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td>Look-ahead window</td><td class="num">365 days</td><td>How far ahead the availability view and the blocked-dates calendar reach</td></tr>
+        <tr><td>A file counts as out of date after</td><td class="num">2 days</td><td>When the screen starts telling you to download it again</td></tr>
+        <tr><td>A gap counts as short at</td><td class="num">1 night</td><td>The hole between two bookings that is hardest to sell</td></tr>
+        <tr class="sub"><td>Longest window allowed</td><td class="num">1,095 days</td><td>Past the booking horizon of every channel</td></tr>
+      </tbody>
+    </table>
+    <p>Clashes are looked for across every booking in every file, not only those inside the window: a double booking next spring is still a double booking. The window only decides which nights are worth writing into a calendar for a channel to import.</p>
+
+    <h2>Install &amp; run</h2>
+    <pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/ota-calendar-sync-guard.git
+cd ota-calendar-sync-guard
+
+# run it straight away
+go run .
+
+# or build the single binary and keep it
+go build -o ota-calendar-sync-guard .
+./ota-calendar-sync-guard
+
+# then open
+http://127.0.0.1:8080</code></pre>
+    <p>Two flags, both optional:</p>
+    <pre><code>./ota-calendar-sync-guard -addr 127.0.0.1:9000 \
+    -data /Users/me/Documents/homestay/calendars.json</code></pre>
+    <p>It binds to the loopback address, so it is reachable only from the machine it runs on. It needs Go 1.25 to build and nothing at all to run.</p>
+
+    <h2>The morning routine</h2>
+    <ol class="steps">
+      <li>Download each channel's calendar export, saving each one over the same filename you registered. The export link lives under availability or calendar settings on every channel that has one.</li>
+      <li>Run the check. It reads every file, reports the clashes with the file and line each side came from, and tells you which files are older than you wanted.</li>
+      <li>Settle any clash with one of the two channels — move the guest, or cancel the later booking before somebody travels.</li>
+      <li>Download the merged blocked-dates calendar for each room, choosing the version for the channel you are about to feed, and import it there.</li>
+      <li>Look at the pairings with no calendar file. Every one of those is a channel this check cannot see, and that is where the next double booking will come from.</li>
+    </ol>
+
+    <h2>A calendar file, as the tool reads it</h2>
+    <pre><code>BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Booking.com//Calendar//EN
+X-WR-CALNAME:Garden Room availability
+BEGIN:VEVENT
+UID:bk-991188@booking.example
+DTSTART;VALUE=DATE:20260310
+DTEND;VALUE=DATE:20260313
+SUMMARY:CLOSED - Not available
+END:VEVENT
+END:VCALENDAR</code></pre>
+    <p>Three nights: the 10th, 11th and 12th of March, with the room free again from the morning of the 13th. What the tool writes back has the same shape, and it reads its own output correctly — which is tested, because if that ever stopped being true the calendar you pushed out would not be the calendar the guard checks.</p>
+
+    <h2>What it stores</h2>
+    <p>One plain JSON file on your own machine, at <code>./ota-calendar-sync-guard-data.json</code> unless you point <code>-data</code> somewhere else. It holds your room names, your channel names and the <em>paths</em> to the calendar files — nothing else. It is written atomically — a temporary file, then a rename — so a power cut leaves the previous good file rather than half a file, and it is created readable by its owner only.</p>
+    <p><strong>Your guests' bookings are never copied into it.</strong> They stay in the channels' own files, are read fresh at every check, and are gone from memory when the check ends. A calendar pasted in for a one-off check is not saved at all.</p>
+    <p>Nothing leaves the machine. There is no telemetry, no analytics, no update check, and no font or script loaded from anywhere. The blocked-dates calendar this tool writes carries no guest names and no channel names — only the dates — so a file you hand to one channel tells it nothing about what its competitors have sold.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Clashes, with evidence</h3>
+        <p>The exact nights, both channels, both booking references, and the file and line number each side came from, so you can check it against the channel's own screen.</p>
+      </div>
+      <div class="feat">
+        <h3>Nights, not pairs</h3>
+        <p>Three channels over one night is three clashing pairs but one night oversold. The headline figure is the night, because that is what you act on.</p>
+      </div>
+      <div class="feat">
+        <h3>Merged blocked dates</h3>
+        <p>One <code>.ics</code> per room, in the fewest events that cover the same nights, with stable identifiers so re-importing updates rather than piles up.</p>
+      </div>
+      <div class="feat">
+        <h3>A version per channel</h3>
+        <p>Ask for the calendar <em>for</em> Booking.com and its own bookings are left out. What remains is exactly the nights it does not know about.</p>
+      </div>
+      <div class="feat">
+        <h3>Turnarounds listed</h3>
+        <p>Same-day handovers are not clashes, which is the point of showing them: they are the days somebody must be there to clean the room.</p>
+      </div>
+      <div class="feat">
+        <h3>Gaps and orphan nights</h3>
+        <p>The free runs left in the window per room, with the one-night holes marked — the nights worth a discount before they go empty.</p>
+      </div>
+      <div class="feat">
+        <h3>Stale files named</h3>
+        <p>How old every file is, from the date on the disk. A check run against last week's export is a check of last week, and the screen says so.</p>
+      </div>
+      <div class="feat">
+        <h3>Unwatched pairings</h3>
+        <p>Every room and channel with no file registered. This is the list that actually predicts your next double booking.</p>
+      </div>
+      <div class="feat">
+        <h3>A one-off check</h3>
+        <p>Paste or pick an export that arrived as an attachment and check it against the rest without registering or saving anything.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <p><strong>What this tool is not.</strong> It is not a channel manager, not a booking engine, not a property management system, and not advice of any kind. It does no pricing, takes no payments, and sends no messages to guests.</p>
+      <p><strong>It is only ever as current as your files.</strong> Every date on screen was read from a channel's own export. If a file is out of date, missing, or was downloaded for the wrong room, the check is wrong in exactly the same way — which is why the age of each file, and every pairing with no file, is on the screen beside the result.</p>
+      <p>Cancelling a confirmed booking has consequences on every channel: cancellation penalties, a drop in ranking, and a mark on your account. This tool finds the clash and shows the evidence; which guest to move, and how to tell them, is yours. Keep the channel's own confirmation screen as the authority, not this.</p>
+    </div>
+
+    <details class="assumptions">
+      <summary>Assumptions, stated plainly</summary>
+      <ul>
+        <li>A booking is a half-open run of nights: the arrival date is a night, the departure date is not. A departure and an arrival on the same date do not clash.</li>
+        <li>An all-day <code>DTEND</code> is exclusive, as RFC 5545 defines it, so it maps straight onto the departure date.</li>
+        <li>A date is always read exactly as written and never converted between time zones, even when a clock time or a <code>TZID</code> comes with it.</li>
+        <li>A booking holds at least one night. Where the end is missing, unreadable, or not after the start, one night is assumed and the assumption is reported against the line.</li>
+        <li>Bookings that meet end to end are merged into one block for the blocked-dates calendar, because no sellable night is left between them.</li>
+        <li>The same booking identifier seen twice for one channel and room is a repeated export, not a double booking, and the copy is dropped. The same identifier on two different channels is two bookings.</li>
+        <li>Blocks written for a channel are clipped to the look-ahead window and never begin before the day the check is run.</li>
+        <li>A repeating event contributes its first stay only; the repeats are reported as not expanded rather than guessed at.</li>
+        <li>A stay of more than about ten years is reported as probably a mistyped year, and is kept exactly as the file gave it.</li>
+        <li>A file's age comes from the date the operating system has for it, which is when it was last written, not when the channel generated it.</li>
+      </ul>
+    </details>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; free tools for small businesses in India and the Philippines &middot; MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
